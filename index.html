@@ -283,6 +283,7 @@
       </div>
 
       <div id="categoryTabsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="branchTabsContainer" class="hidden items-center gap-2 overflow-x-auto no-scrollbar pt-1 border-t border-white/10"></div>
     </section>
 
     <!-- Vault Items Grid / List -->
@@ -428,7 +429,11 @@
               </div>
               <div>
                 <label class="block text-xs mb-1" style="color: var(--text-muted);">التصنيف / القسم</label>
-                <select id="linkCategorySelect" class="lux-input text-sm"></select>
+                <select id="linkCategorySelect" onchange="updateBranchSelects()" class="lux-input text-sm"></select>
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">الفرع داخل القسم (اختياري)</label>
+                <select id="linkBranchSelect" class="lux-input text-sm"></select>
               </div>
               <div>
                 <label class="block text-xs mb-1" style="color: var(--text-muted);">أيقونة مصغرة (Emoji أو رمز)</label>
@@ -487,7 +492,11 @@
               </p>
               <div>
                 <label class="block text-xs mb-1" style="color: var(--text-muted);">التصنيف الافتراضي للملفات المرفوعة</label>
-                <select id="uploadFileCategorySelect" class="lux-input text-sm"></select>
+                <select id="uploadFileCategorySelect" onchange="updateBranchSelects()" class="lux-input text-sm"></select>
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">الفرع داخل القسم (اختياري)</label>
+                <select id="uploadFileBranchSelect" class="lux-input text-sm"></select>
               </div>
               <label class="border-2 border-dashed border-white/15 hover:border-amber-400/60 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition bg-black/30">
                 <i data-lucide="file-plus-2" class="w-8 h-8 accent-text mb-2"></i>
@@ -523,7 +532,11 @@
                   </div>
                   <div>
                     <label class="block text-xs mb-1" style="color: var(--text-muted);">التصنيف</label>
-                    <select id="extFileCategory" class="lux-input text-sm"></select>
+                    <select id="extFileCategory" onchange="updateBranchSelects()" class="lux-input text-sm"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs mb-1" style="color: var(--text-muted);">الفرع</label>
+                    <select id="extFileBranch" class="lux-input text-sm"></select>
                   </div>
                 </div>
                 <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-sm">حفظ في الخزنة</button>
@@ -613,6 +626,19 @@
                 <input id="liveStreamMutedCheckbox" type="checkbox" onchange="saveLiveSettings()" class="w-4 h-4 accent-amber-500" />
                 <span>بدء مكتومًا لتوافق الجوال</span>
               </label>
+              <div class="sm:col-span-3 border-t border-white/10 pt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer self-center">
+                  <input id="waitingScreenEnabledCheckbox" type="checkbox" onchange="saveLiveSettings()" class="w-4 h-4 accent-amber-500" />
+                  <span>إظهار شاشة الانتظار عند توقف البث</span>
+                </label>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs mb-1" style="color: var(--text-muted);">رابط صورة شاشة الانتظار</label>
+                  <div class="flex gap-2">
+                    <input id="waitingScreenImageInput" type="text" oninput="saveLiveSettings()" class="lux-input text-sm" dir="ltr" placeholder="almoghani-live-waiting.png أو https://..." />
+                    <label class="glass-panel px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer flex items-center justify-center gap-1 shrink-0"><i data-lucide="upload" class="w-4 h-4 accent-text"></i><span>رفع</span><input type="file" accept="image/*" onchange="handleWaitingImageUpload(event)" class="hidden" /></label>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -652,6 +678,21 @@
               <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm shrink-0">إضافة قسم</button>
             </form>
             <div id="adminCategoriesList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div>
+              <h3 class="font-bold text-base accent-text">إضافة فرع للقسم</h3>
+              <p class="text-xs mt-1" style="color: var(--text-muted);">أنشئ فروعًا داخل أي قسم لتنظيم الروابط والملفات، مثل: أخبار، بث مباشر، تصاميم أو مشاريع.</p>
+            </div>
+            <form onsubmit="addCategoryBranch(event)" class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto_auto] gap-2">
+              <select id="newBranchCategorySelect" class="lux-input text-sm" required></select>
+              <input id="newBranchNameInput" type="text" placeholder="اسم الفرع الجديد" class="lux-input text-sm" required />
+              <input id="newBranchIconInput" type="text" value="📂" title="أيقونة الفرع" class="lux-input text-sm w-full sm:w-20" />
+              <input id="newBranchColorInput" type="color" value="#D4AF37" title="لون الفرع" class="w-full sm:w-16 h-10 rounded-xl bg-transparent border border-white/15 cursor-pointer" />
+              <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm shrink-0">إضافة فرع</button>
+            </form>
+            <div id="adminBranchesList" class="space-y-2"></div>
           </div>
 
           <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
@@ -887,6 +928,7 @@
       passcode: '212121',
       security: { autoLockMinutes: 30 },
       categoryMeta: {},
+      branches: [],
       branding: {
         title: 'ALMOGHANI',
         subtitle: 'الخزنة الشخصية ومنصة الروابط والملفات',
@@ -913,7 +955,9 @@
         url: 'https://almoghani.net/bth-embed',
         type: 'iframe',
         title: 'البث المباشر',
-        muted: true
+        muted: true,
+        waitingScreenEnabled: true,
+        waitingScreenImage: 'almoghani-live-waiting.png'
       },
       hero: {
         visible: true,
@@ -983,6 +1027,7 @@
       saveState();
     }
     let activeCategory = 'الكل';
+    let activeBranchId = '';
     let isAdminUnlocked = false;
     let activeAdminTab = 'links';
     let cachedFiles = [];
@@ -1009,8 +1054,16 @@
           ticker: { ...base.ticker, ...(parsed.ticker || {}) },
           security: { ...base.security, ...(parsed.security || {}) },
           categoryMeta: { ...base.categoryMeta, ...(parsed.categoryMeta || {}) },
+          branches: Array.isArray(parsed.branches) ? parsed.branches.map((branch, index) => ({
+            id: branch.id || `branch-${index}-${Date.now()}`,
+            category: branch.category || base.categories[0],
+            name: branch.name || 'فرع',
+            icon: branch.icon || '📂',
+            color: branch.color || base.theme.primary
+          })) : [],
           links: (parsed.links || base.links).map((link, index) => ({
             ...link,
+            branchId: link.branchId || '',
             openMode: link.openMode || (link.playable ? 'player' : 'external'),
             visible: link.visible !== false,
             pinned: !!link.pinned,
@@ -1232,11 +1285,48 @@
           </button>
         `;
       }).join('');
+      renderBranchTabs();
+    }
+
+    function getBranchesForCategory(category) {
+      return (appState.branches || []).filter(branch => branch.category === category);
+    }
+
+    function getBranchById(id) {
+      return (appState.branches || []).find(branch => branch.id === id);
+    }
+
+    function renderBranchTabs() {
+      const container = document.getElementById('branchTabsContainer');
+      if (!container) return;
+      const branches = activeCategory === 'الكل' ? [] : getBranchesForCategory(activeCategory);
+      if (!branches.length) {
+        activeBranchId = '';
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        container.classList.remove('flex');
+        return;
+      }
+      container.classList.remove('hidden');
+      container.classList.add('flex');
+      const all = [{ id: '', name: 'كل الفروع', icon: '🗂️', color: appState.theme.primary }, ...branches];
+      container.innerHTML = all.map(branch => `
+        <button onclick="selectBranch('${escapeHtml(branch.id)}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition ${activeBranchId === branch.id ? 'btn-primary' : 'bg-white/5 hover:bg-white/10 border border-white/10'}" style="border-color:${escapeHtml(branch.color || appState.theme.primary)}66">
+          <span class="me-1">${escapeHtml(branch.icon || '📂')}</span>${escapeHtml(branch.name)}
+        </button>
+      `).join('');
     }
 
     function selectCategory(cat) {
       activeCategory = cat;
+      activeBranchId = '';
       renderCategoryTabs();
+      renderVaultItems();
+    }
+
+    function selectBranch(branchId) {
+      activeBranchId = branchId;
+      renderBranchTabs();
       renderVaultItems();
     }
 
@@ -1257,6 +1347,20 @@
       return match ? match[1] : null;
     }
 
+    function renderWaitingScreen(message) {
+      const container = document.getElementById('livePlayerContainer');
+      const live = appState.live || {};
+      const image = live.waitingScreenImage || 'almoghani-live-waiting.png';
+      if (live.waitingScreenEnabled !== false && image) {
+        const imageUrl = /^(https?:\/\/|data:image|blob:|\/|\.\/)/i.test(image) ? image : `./${image}`;
+        const safeImage = escapeHtml(imageUrl);
+        container.innerHTML = `<div class="viewer-media-frame w-full overflow-hidden bg-black flex items-center justify-center relative"><img src="${safeImage}" alt="شاشة انتظار ALMOGHANI LIVE" class="w-full h-full object-contain" /><span class="absolute bottom-3 right-3 left-3 text-center text-[11px] font-semibold rounded-lg px-3 py-1.5 bg-black/60 text-white/80">${escapeHtml(message || 'البث غير متاح حاليًا')}</span></div>`;
+      } else {
+        container.innerHTML = `<div class="p-10 text-center text-sm" style="color:var(--text-muted)"><i data-lucide="radio-off" class="w-10 h-10 mx-auto mb-3 opacity-60"></i><p>${escapeHtml(message || 'البث غير متاح حاليًا')}</p></div>`;
+        lucide.createIcons();
+      }
+    }
+
     function renderLivePlayer() {
       const container = document.getElementById('livePlayerContainer');
       if (!container) return;
@@ -1264,13 +1368,13 @@
       const live = appState.live || {};
       document.getElementById('heroTitle').textContent = live.title || 'البث المباشر';
       if (!live.enabled) {
-        container.innerHTML = '<div class="p-10 text-center text-sm" style="color:var(--text-muted)"><i data-lucide="radio-off" class="w-10 h-10 mx-auto mb-3 opacity-60"></i><p>شاشة البث متوقفة مؤقتًا</p></div>';
-        lucide.createIcons(); return;
+        renderWaitingScreen('شاشة البث متوقفة مؤقتًا');
+        return;
       }
       const url = normalizeUrl(live.url || '');
       if (!live.url || url === '#') {
-        container.innerHTML = '<div class="p-10 text-center text-sm" style="color:var(--text-muted)"><i data-lucide="radio" class="w-10 h-10 mx-auto mb-3 accent-text"></i><p>أضف رابط البث من لوحة التحكم لبدء العرض</p></div>';
-        lucide.createIcons(); return;
+        renderWaitingScreen('البث غير متاح حاليًا');
+        return;
       }
       const type = live.type || 'auto';
       const ytId = getYouTubeId(url);
@@ -1347,10 +1451,11 @@
 
       const filtered = combined.filter(item => {
         const matchesCat = activeCategory === 'الكل' || item.category === activeCategory;
+        const matchesBranch = !activeBranchId || item.branchId === activeBranchId;
         const title = (item.title || item.name || '').toLowerCase();
         const desc = (item.desc || item.fileType || '').toLowerCase();
         const matchesQuery = !query || title.includes(query) || desc.includes(query);
-        return matchesCat && matchesQuery;
+        return matchesCat && matchesBranch && matchesQuery;
       });
 
       document.getElementById('itemsCountBadge').textContent = `${filtered.length} عنصر`;
@@ -1384,6 +1489,7 @@
                     <span class="text-[11px] px-2 py-0.5 rounded-md bg-white/5 border border-white/10 accent-text font-semibold">
                       ${escapeHtml(item.category || 'روابط')}
                     </span>
+                    ${getBranchById(item.branchId) ? `<span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 font-semibold">${escapeHtml(getBranchById(item.branchId).name)}</span>` : ''}
                   </div>
                   <a href="${linkHref}" ${linkClick} target="_blank" rel="noopener noreferrer"
                      class="block font-extrabold text-base hover:underline accent-text leading-snug break-words">
@@ -1423,6 +1529,7 @@
                     <span class="text-[11px] px-2 py-0.5 rounded-md bg-white/5 border border-white/10 accent-text font-semibold">
                       ${escapeHtml(item.category || 'ملفات')}
                     </span>
+                    ${getBranchById(item.branchId) ? `<span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 font-semibold">${escapeHtml(getBranchById(item.branchId).name)}</span>` : ''}
                     <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">
                       ${badgeInfo.label}
                     </span>
@@ -1734,6 +1841,8 @@
       document.getElementById('linkCategorySelect').innerHTML = catOptions;
       document.getElementById('uploadFileCategorySelect').innerHTML = catOptions;
       document.getElementById('extFileCategory').innerHTML = catOptions;
+      document.getElementById('newBranchCategorySelect').innerHTML = catOptions;
+      updateBranchSelects();
 
       document.getElementById('tickerEnabledCheckbox').checked = appState.ticker.enabled;
       document.getElementById('tickerTextInput').value = appState.ticker.text;
@@ -1746,6 +1855,8 @@
       document.getElementById('liveStreamTypeSelect').value = appState.live?.type || 'auto';
       document.getElementById('liveStreamTitleInput').value = appState.live?.title || 'البث المباشر';
       document.getElementById('liveStreamMutedCheckbox').checked = appState.live?.muted !== false;
+      document.getElementById('waitingScreenEnabledCheckbox').checked = appState.live?.waitingScreenEnabled !== false;
+      document.getElementById('waitingScreenImageInput').value = appState.live?.waitingScreenImage || 'almoghani-live-waiting.png';
 
       document.getElementById('headerQuickAddCheckbox').checked = appState.branding.showQuickAdd !== false;
       document.getElementById('heroVisibleCheckbox').checked = appState.hero.visible;
@@ -1832,6 +1943,19 @@
         </span>`;
       }).join('');
 
+      document.getElementById('adminBranchesList').innerHTML = (appState.branches || []).map(branch => `
+        <div class="glass-panel rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex items-center gap-2">
+            <span class="text-lg">${escapeHtml(branch.icon || '📂')}</span>
+            <div><p class="font-bold text-sm truncate">${escapeHtml(branch.name)}</p><p class="text-[11px] opacity-60">قسم: ${escapeHtml(branch.category)}</p></div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="editCategoryBranch('${escapeHtml(branch.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs bg-amber-500/20 text-amber-300">تعديل</button>
+            <button onclick="deleteCategoryBranch('${escapeHtml(branch.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-500/20 text-rose-300">حذف</button>
+          </div>
+        </div>
+      `).join('') || `<p class="text-xs opacity-60">لا توجد فروع مضافة بعد.</p>`;
+
       document.getElementById('adminBannersList').innerHTML = appState.banners.map(b => `
         <div class="glass-panel rounded-xl p-3 flex items-center justify-between gap-2">
           <div class="min-w-0">
@@ -1845,6 +1969,23 @@
       lucide.createIcons();
     }
 
+    function updateBranchSelects(preferredSelectId = '', preferredBranchId = '') {
+      const pairs = [
+        ['linkCategorySelect', 'linkBranchSelect'],
+        ['uploadFileCategorySelect', 'uploadFileBranchSelect'],
+        ['extFileCategory', 'extFileBranch']
+      ];
+      pairs.forEach(([categoryId, branchId]) => {
+        const categoryEl = document.getElementById(categoryId);
+        const branchEl = document.getElementById(branchId);
+        if (!categoryEl || !branchEl) return;
+        const selected = branchId === preferredSelectId ? preferredBranchId : branchEl.value;
+        const branches = getBranchesForCategory(categoryEl.value);
+        branchEl.innerHTML = `<option value="">بدون فرع</option>` + branches.map(branch => `<option value="${escapeHtml(branch.id)}">${escapeHtml(branch.icon || '📂')} ${escapeHtml(branch.name)}</option>`).join('');
+        branchEl.value = branches.some(branch => branch.id === selected) ? selected : '';
+      });
+    }
+
     function saveLinkItem(e) {
       e.preventDefault();
       const editId = document.getElementById('editLinkId').value;
@@ -1853,6 +1994,7 @@
         title: document.getElementById('linkTitleInput').value.trim(),
         url: document.getElementById('linkUrlInput').value.trim(),
         category: document.getElementById('linkCategorySelect').value,
+        branchId: document.getElementById('linkBranchSelect').value,
         icon: document.getElementById('linkIconInput').value.trim() || '🔗',
         desc: document.getElementById('linkDescInput').value.trim(),
         playable: document.getElementById('linkPlayableCheckbox').checked,
@@ -1883,6 +2025,7 @@
       document.getElementById('linkTitleInput').value = l.title;
       document.getElementById('linkUrlInput').value = l.url;
       document.getElementById('linkCategorySelect').value = l.category;
+      updateBranchSelects('linkBranchSelect', l.branchId || '');
       document.getElementById('linkIconInput').value = l.icon || '🔗';
       document.getElementById('linkDescInput').value = l.desc || '';
       document.getElementById('linkPlayableCheckbox').checked = !!l.playable;
@@ -1897,6 +2040,7 @@
       document.getElementById('editLinkId').value = '';
       document.getElementById('linkTitleInput').value = '';
       document.getElementById('linkUrlInput').value = '';
+      document.getElementById('linkBranchSelect').value = '';
       document.getElementById('linkIconInput').value = '🌐';
       document.getElementById('linkDescInput').value = '';
       document.getElementById('linkPlayableCheckbox').checked = false;
@@ -1966,6 +2110,7 @@
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
       const selectedCat = document.getElementById('uploadFileCategorySelect').value;
+      const selectedBranch = document.getElementById('uploadFileBranchSelect').value;
 
       let savedCount = 0;
       for (const file of files) {
@@ -1978,6 +2123,7 @@
             mime: file.type,
             fileType: fType,
             category: selectedCat,
+            branchId: selectedBranch,
             notes: '',
             blob: file,
             createdAt: Date.now()
@@ -1999,6 +2145,7 @@
       const url = normalizeUrl(document.getElementById('extFileUrl').value);
       const fileType = document.getElementById('extFileType').value;
       const category = document.getElementById('extFileCategory').value;
+      const branchId = document.getElementById('extFileBranch').value;
 
       await saveStoredFile({
         id: 'file-' + Date.now(),
@@ -2006,6 +2153,7 @@
         externalUrl: url,
         fileType,
         category,
+        branchId,
         notes: '',
         size: 0,
         createdAt: Date.now()
@@ -2073,8 +2221,27 @@
       appState.live.type = document.getElementById('liveStreamTypeSelect').value;
       appState.live.title = document.getElementById('liveStreamTitleInput').value.trim() || 'البث المباشر';
       appState.live.muted = document.getElementById('liveStreamMutedCheckbox').checked;
+      appState.live.waitingScreenEnabled = document.getElementById('waitingScreenEnabledCheckbox').checked;
+      appState.live.waitingScreenImage = document.getElementById('waitingScreenImageInput').value.trim() || 'almoghani-live-waiting.png';
       saveState();
       renderLivePlayer();
+    }
+
+    function handleWaitingImageUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('waitingScreenImageInput').value = reader.result;
+        appState.live.waitingScreenImage = reader.result;
+        appState.live.waitingScreenEnabled = true;
+        document.getElementById('waitingScreenEnabledCheckbox').checked = true;
+        saveState();
+        renderLivePlayer();
+        showToast('تم تحديث صورة شاشة الانتظار');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
     }
 
     function updatePwaManifest() {
@@ -2148,6 +2315,7 @@
       if (cleanName !== name) {
         delete appState.categoryMeta[name];
         appState.links.forEach(item => { if (item.category === name) item.category = cleanName; });
+        (appState.branches || []).forEach(branch => { if (branch.category === name) branch.category = cleanName; });
       }
       saveState(); populateAdminFormFields(); refreshAndRenderAll(); showToast('تم تعديل التصنيف');
     }
@@ -2157,12 +2325,60 @@
       const fallback = appState.categories.find(c => c !== name) || 'الروابط';
       appState.categories = appState.categories.filter(c => c !== name);
       delete appState.categoryMeta[name];
-      appState.links.forEach(item => { if (item.category === name) item.category = fallback; });
+      appState.links.forEach(item => { if (item.category === name) { item.category = fallback; item.branchId = ''; } });
+      appState.branches = (appState.branches || []).filter(branch => branch.category !== name);
       if (activeCategory === name) activeCategory = 'الكل';
       saveState();
       populateAdminFormFields();
       refreshAndRenderAll();
       showToast('تم حذف القسم');
+    }
+
+    function addCategoryBranch(e) {
+      e.preventDefault();
+      const category = document.getElementById('newBranchCategorySelect').value;
+      const name = document.getElementById('newBranchNameInput').value.trim();
+      const icon = document.getElementById('newBranchIconInput').value.trim() || '📂';
+      const color = document.getElementById('newBranchColorInput').value || appState.theme.primary;
+      if (!category || !name) return;
+      if ((appState.branches || []).some(branch => branch.category === category && branch.name === name)) return showToast('هذا الفرع موجود داخل القسم مسبقًا', 'error');
+      appState.branches = appState.branches || [];
+      appState.branches.push({ id: 'branch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), category, name, icon, color });
+      document.getElementById('newBranchNameInput').value = '';
+      saveState();
+      populateAdminFormFields();
+      refreshAndRenderAll();
+      showToast('تمت إضافة الفرع للقسم');
+    }
+
+    function editCategoryBranch(id) {
+      const branch = getBranchById(id);
+      if (!branch) return;
+      const name = prompt('اسم الفرع:', branch.name);
+      if (name === null || !name.trim()) return;
+      const category = prompt(`القسم (${appState.categories.join('، ')}):`, branch.category);
+      if (category === null || !appState.categories.includes(category.trim())) return showToast('القسم غير موجود', 'error');
+      const icon = prompt('أيقونة الفرع:', branch.icon || '📂');
+      if (icon === null) return;
+      branch.name = name.trim();
+      branch.category = category.trim();
+      branch.icon = icon.trim() || '📂';
+      saveState();
+      populateAdminFormFields();
+      refreshAndRenderAll();
+      showToast('تم تعديل الفرع');
+    }
+
+    function deleteCategoryBranch(id) {
+      const branch = getBranchById(id);
+      if (!branch) return;
+      if (!confirm(`حذف الفرع «${branch.name}»؟ ستبقى العناصر داخل القسم بدون فرع.`)) return;
+      appState.branches = (appState.branches || []).filter(item => item.id !== id);
+      appState.links.forEach(item => { if (item.branchId === id) item.branchId = ''; });
+      saveState();
+      populateAdminFormFields();
+      refreshAndRenderAll();
+      showToast('تم حذف الفرع');
     }
 
     function addCustomBanner(e) {
