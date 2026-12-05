@@ -4,35 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IPTV PRO | مشغل البث المباشر الفاخر</title>
-  
-  <!-- خطوط عربية عصرية من Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-  
-  <!-- مكتبة أيقونات Lucide -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  
-  <!-- مكتبة HLS.js لتشغيل بث m3u8 -->
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-
   <style>
     :root {
-      /* المتغيرات الافتراضية للثيم (الذهبي الملكي) */
       --bg-primary: #090b10;
-      --bg-secondary: #111520;
-      --glass-bg: rgba(20, 25, 38, 0.65);
-      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-bg: rgba(20, 25, 38, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.1);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      
-      /* ألوان النيون المتغيرة */
       --neon-color: #fbbf24;
       --neon-rgb: 251, 191, 36;
-      --neon-secondary: #f59e0b;
-      
-      /* الخط الافتراضي */
-      --font-family: 'Cairo', sans-serif;
+      --neon-secondary: #d97706;
+      --font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
     }
 
     * {
@@ -44,894 +26,99 @@
 
     body {
       background-color: var(--bg-primary);
-      background-image: 
-        radial-gradient(circle at 15% 15%, rgba(var(--neon-rgb), 0.12) 0%, transparent 40%),
-        radial-gradient(circle at 85% 85%, rgba(var(--neon-rgb), 0.08) 0%, transparent 40%);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(var(--neon-rgb), 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(var(--neon-rgb), 0.08) 0%, transparent 45%);
       color: var(--text-main);
       min-height: 100vh;
       overflow-x: hidden;
-      transition: background 0.4s ease;
     }
 
-    /* شريط التمرير المخصص */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: var(--bg-primary);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(var(--neon-rgb), 0.4);
-      border-radius: 10px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--neon-color);
-    }
-
-    /* التأثيرات الزجاجية */
     .glass {
       background: var(--glass-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--glass-border);
     }
 
-    /* التوهج النيوني */
     .neon-border {
-      border: 1px solid rgba(var(--neon-rgb), 0.5);
-      box-shadow: 0 0 15px rgba(var(--neon-rgb), 0.15);
+      border: 1px solid rgba(var(--neon-rgb), 0.55);
+      box-shadow: 0 0 18px rgba(var(--neon-rgb), 0.18);
     }
 
     .neon-text {
       color: var(--neon-color);
-      text-shadow: 0 0 12px rgba(var(--neon-rgb), 0.5);
+      text-shadow: 0 0 12px rgba(var(--neon-rgb), 0.45);
     }
 
-    /* الهيدر العلوي */
     header {
       position: sticky;
       top: 0;
       z-index: 40;
-      padding: 14px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      border-bottom: 1px solid rgba(var(--neon-rgb), 0.2);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--neon-color), var(--neon-secondary));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #090b10;
-      font-weight: 900;
-      box-shadow: 0 0 20px rgba(var(--neon-rgb), 0.4);
-    }
-
-    .brand-title h1 {
-      font-size: 1.25rem;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-    }
-
-    .brand-title span {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      display: block;
-    }
-
-    /* شريط البحث */
-    .search-box {
-      flex: 1;
-      max-width: 480px;
-      position: relative;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 10px 42px 10px 16px;
-      border-radius: 12px;
-      background: rgba(10, 14, 23, 0.8);
-      border: 1px solid var(--glass-border);
-      color: var(--text-main);
-      font-size: 0.95rem;
-      transition: all 0.3s ease;
-    }
-
-    .search-box input:focus {
-      outline: none;
-      border-color: var(--neon-color);
-      box-shadow: 0 0 15px rgba(var(--neon-rgb), 0.25);
-    }
-
-    .search-box i {
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      width: 18px;
-    }
-
-    /* أزرار الهيدر */
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn {
-      padding: 9px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-main);
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.25s ease;
-    }
-
-    .btn:hover {
-      border-color: var(--neon-color);
-      background: rgba(var(--neon-rgb), 0.12);
-      transform: translateY(-1px);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--neon-color), var(--neon-secondary));
-      color: #090b10;
-      border: none;
-      font-weight: 800;
-      box-shadow: 0 4px 15px rgba(var(--neon-rgb), 0.3);
-    }
-
-    .btn-primary:hover {
-      background: linear-gradient(135deg, var(--neon-color), var(--neon-secondary));
-      filter: brightness(1.1);
-      box-shadow: 0 6px 20px rgba(var(--neon-rgb), 0.5);
-    }
-
-    /* التخطيط الرئيسي */
-    .main-container {
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 20px;
-      padding: 20px 24px;
-      max-width: 1800px;
-      margin: 0 auto;
-    }
-
-    @media (max-width: 992px) {
-      .main-container {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* الشريط الجانبي للباقات */
-    .sidebar {
-      border-radius: 16px;
-      padding: 16px;
-      height: calc(100vh - 110px);
-      position: sticky;
-      top: 90px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    @media (max-width: 992px) {
-      .sidebar {
-        height: auto;
-        position: static;
-      }
-    }
-
-    .sidebar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--glass-border);
-    }
-
-    .sidebar-header h2 {
-      font-size: 1rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .categories-list {
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-left: 4px;
-    }
-
-    @media (max-width: 992px) {
-      .categories-list {
-        flex-direction: row;
-        overflow-x: auto;
-        padding-bottom: 8px;
-      }
-    }
-
-    .cat-item {
-      padding: 10px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      transition: all 0.25s ease;
-      border: 1px solid transparent;
-      white-space: nowrap;
-    }
-
-    .cat-item:hover {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-main);
-    }
-
-    /* تمييز خاص لباقات beIN */
-    .cat-item.bein-highlight {
-      background: linear-gradient(90deg, rgba(124, 58, 237, 0.18), rgba(var(--neon-rgb), 0.12));
-      border: 1px solid rgba(167, 139, 250, 0.35);
-      color: #e9d5ff;
-    }
-
-    .cat-item.bein-highlight .bein-badge {
-      background: #7c3aed;
-      color: #fff;
-      font-size: 0.7rem;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-weight: 800;
-      box-shadow: 0 0 10px rgba(124, 58, 237, 0.6);
-    }
-
-    .cat-item.active {
-      background: rgba(var(--neon-rgb), 0.15);
-      border-color: var(--neon-color);
-      color: var(--neon-color);
-      box-shadow: 0 0 15px rgba(var(--neon-rgb), 0.15);
-    }
-
-    /* منطقة المحتوى (المشغل + القنوات) */
-    .content-area {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    /* قسم مشغل الفيديو */
-    .player-wrapper {
-      border-radius: 18px;
-      overflow: hidden;
-      position: relative;
-      transition: all 0.3s ease;
-    }
-
-    .video-container {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: 540px;
-      background: #040508;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    video {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    /* شاشة الترحيب أو التنبيه داخل المشغل */
-    .player-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(6, 8, 13, 0.88);
-      backdrop-filter: blur(8px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      z-index: 10;
-      transition: opacity 0.3s ease;
-    }
-
-    .player-overlay.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .overlay-icon {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: rgba(var(--neon-rgb), 0.15);
-      border: 1px solid var(--neon-color);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--neon-color);
-      margin-bottom: 16px;
-      box-shadow: 0 0 25px rgba(var(--neon-rgb), 0.3);
-    }
-
-    .player-bar {
       padding: 14px 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      border-top: 1px solid var(--glass-border);
+      border-bottom: 1px solid rgba(var(--neon-rgb), 0.25);
     }
 
-    .now-playing-info {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .live-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #ef4444;
-      box-shadow: 0 0 10px #ef4444;
-      animation: pulse 1.5s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.3); opacity: 0.6; }
-    }
-
-    .player-external-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .quality-select {
-      background: rgba(10, 14, 23, 0.9);
-      color: var(--text-main);
-      border: 1px solid var(--glass-border);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      outline: none;
-    }
-
-    /* شبكة القنوات */
-    .channels-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .channels-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
-    }
-
-    .channel-card {
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .channel-card:hover {
-      transform: translateY(-5px) scale(1.02);
-      border-color: var(--neon-color);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 18px rgba(var(--neon-rgb), 0.25);
-    }
-
-    .channel-card.playing {
-      border-color: var(--neon-color);
-      background: rgba(var(--neon-rgb), 0.1);
-      box-shadow: 0 0 20px rgba(var(--neon-rgb), 0.3);
-    }
-
-    .channel-top {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .channel-logo {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      padding: 6px;
-      object-fit: contain;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      flex-shrink: 0;
-    }
-
-    .channel-meta h3 {
-      font-size: 0.95rem;
-      font-weight: 700;
-      line-height: 1.3;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .channel-status {
-      font-size: 0.75rem;
-      color: var(--neon-color);
-      margin-top: 4px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .channel-actions {
-      display: flex;
-      gap: 6px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .mini-btn {
-      flex: 1;
-      padding: 6px 8px;
-      border-radius: 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-main);
-      cursor: pointer;
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--neon-color), var(--neon-secondary));
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      transition: all 0.2s ease;
-    }
-
-    .mini-btn:hover {
-      background: var(--neon-color);
       color: #090b10;
-      border-color: var(--neon-color);
+      font-weight: 900;
+      font-size: 1.1rem;
     }
 
-    /* لوحة التحكم الجانبية (Drawer) */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(5px);
-      z-index: 50;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
+    .brand-title h1 {
+      font-size: 1.2rem;
+      font-weight: 900;
     }
 
-    .drawer-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .control-drawer {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      max-width: 440px;
-      height: 100vh;
-      background: #0d111a;
-      border-right: 1px solid rgba(var(--neon-rgb), 0.3);
-      z-index: 60;
-      padding: 24px;
-      overflow-y: auto;
-      transform: translateX(-100%);
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 10px 0 40px rgba(0, 0, 0, 0.8);
-    }
-
-    .control-drawer.open {
-      transform: translateX(0);
-    }
-
-    .drawer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--glass-border);
-      margin-bottom: 20px;
-    }
-
-    .section-box {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--glass-border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 20px;
-    }
-
-    .section-box h3 {
-      font-size: 0.95rem;
-      margin-bottom: 12px;
-      color: var(--neon-color);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* خيارات الألوان */
-    .color-swatches {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-
-    .swatch {
-      padding: 10px 6px;
-      border-radius: 10px;
-      border: 1px solid var(--glass-border);
-      background: rgba(0, 0, 0, 0.3);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
+    .brand-title span {
       font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      max-width: 450px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(10, 14, 23, 0.9);
+      border: 1px solid var(--glass-border);
       color: var(--text-main);
-      transition: all 0.2s ease;
+      font-size: 0.9rem;
     }
 
-    .swatch.active {
+    .search-box input:focus {
+      outline: none;
       border-color: var(--neon-color);
-      background: rgba(var(--neon-rgb), 0.15);
     }
 
-    .swatch-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-    }
-
-    /* خيارات الخطوط */
-    .font-options {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+    .header-actions {
+      display: flex;
       gap: 8px;
     }
 
-    .font-btn {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--glass-border);
-      background: rgba(0, 0, 0, 0.3);
-      color: var(--text-main);
-      cursor: pointer;
-      font-size: 0.85rem;
-      transition: all 0.2s ease;
-    }
-
-    .font-btn.active {
-      border-color: var(--neon-color);
-      background: rgba(var(--neon-rgb), 0.15);
-      color: var(--neon-color);
-      font-weight: 700;
-    }
-
-    /* إدارة الاشتراكات */
-    .sub-card {
-      padding: 12px;
-      border-radius: 10px;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--glass-border);
-      margin-bottom: 10px;
-      transition: all 0.2s ease;
-    }
-
-    .sub-card.active-sub {
-      border-color: var(--neon-color);
-      background: rgba(var(--neon-rgb), 0.1);
-    }
-
-    .sub-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-
-    .sub-url {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      direction: ltr;
-      text-align: right;
-      word-break: break-all;
-      margin-bottom: 10px;
-    }
-
-    .sub-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .form-group {
-      margin-bottom: 10px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.5);
-      border: 1px solid var(--glass-border);
-      color: var(--text-main);
-      font-size: 0.85rem;
-      direction: ltr;
-    }
-
-    .form-group input.rtl-input {
-      direction: rtl;
-    }
-
-    /* إشعارات Toast */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: #111625;
-      border: 1px solid var(--neon-color);
-      color: var(--text-main);
-      padding: 12px 20px;
-      border-radius: 12px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 15px rgba(var(--neon-rgb), 0.3);
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.9rem;
-      transform: translateY(100px);
-      opacity: 0;
-      transition: all 0.3s ease;
-    }
-
-    .toast.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
-
-    .loader {
-      width: 36px;
-      height: 36px;
-      border: 3px solid rgba(var(--neon-rgb), 0.2);
-      border-top-color: var(--neon-color);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 20px auto;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- الهيدر العلوي -->
-  <header class="glass">
-    <div class="brand">
-      <div class="brand-icon">
-        <i data-lucide="tv"></i>
-      </div>
-      <div class="brand-title">
-        <h1>IPTV <span class="neon-text">PRO</span></h1>
-        <span id="activeSubLabel">جاري تحميل الاشتراك...</span>
-      </div>
-    </div>
-
-    <div class="search-box">
-      <i data-lucide="search"></i>
-      <input type="text" id="searchInput" placeholder="ابحث عن قناة (مثل: beIN Sports 1, SSC, MBC)..." oninput="filterChannels()">
-    </div>
-
-    <div class="header-actions">
-      <button class="btn" onclick="openDrawer('subs')">
-        <i data-lucide="server"></i>
-        <span>الاشتراكات</span>
-      </button>
-      <button class="btn btn-primary" onclick="openDrawer('theme')">
-        <i data-lucide="sliders"></i>
-        <span>لوحة التحكم والمظهر</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- المحتوى الرئيسي -->
-  <div class="main-container">
-    
-    <!-- الشريط الجانبي للباقات -->
-    <aside class="sidebar glass">
-      <div class="sidebar-header">
-        <h2><i data-lucide="layers" class="neon-text" style="width:18px"></i> الباقات المتاحة</h2>
-        <span id="catCount" style="font-size:0.8rem; color:var(--text-muted)">0</span>
-      </div>
-      <div class="categories-list" id="categoriesList">
-        <div class="loader"></div>
-      </div>
-    </aside>
-
-    <!-- منطقة المشغل والقنوات -->
-    <main class="content-area">
-      
-      <!-- مشغل البث المباشر -->
-      <section class="player-wrapper glass neon-border">
-        <div class="video-container">
-          <video id="videoPlayer" controls playsinline></video>
-          
-          <!-- شاشة الترحيب / معالجة أخطاء CORS و Mixed Content -->
-          <div class="player-overlay" id="playerOverlay">
-            <div class="overlay-icon" id="overlayIcon">
-              <i data-lucide="play" style="width:28px; height:28px"></i>
-            </div>
-            <h3 id="overlayTitle" style="font-size:1.2rem; margin-bottom:8px;">اختر قناة لبدء البث المباشر</h3>
-            <p id="overlayDesc" style="color:var(--text-muted); max-width:520px; font-size:0.9rem; line-height:1.6; margin-bottom:18px;">
-              استمتع بتجربة مشاهدة فائقة الجودة. في حال وجود قيود من المتصفح (CORS أو HTTP)، يمكنك التشغيل بضغطة زر عبر VLC.
-            </p>
-            <div id="overlayActions" style="display:none; gap:10px; flex-wrap:wrap; justify-content:center;">
-              <button class="btn btn-primary" onclick="openCurrentInVLC()">
-                <i data-lucide="external-link"></i> تشغيل فوري في VLC
-              </button>
-              <button class="btn" onclick="copyCurrentUrl()">
-                <i data-lucide="copy"></i> نسخ رابط البث (m3u8)
-              </button>
-              <button class="btn" onclick="downloadCurrentM3U()">
-                <i data-lucide="download"></i> تحميل ملف M3U
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- شريط معلومات القناة وأدوات التشغيل الخارجي -->
-        <div class="player-bar">
-          <div class="now-playing-info">
-            <span class="live-dot" id="liveIndicator" style="display:none"></span>
-            <div>
-              <div id="currentChannelName" style="font-weight:800; font-size:1rem;">لم يتم تحديد قناة</div>
-              <div id="currentChannelCat" style="font-size:0.78rem; color:var(--text-muted);">جاهز للبث</div>
-            </div>
-          </div>
-
-          <div class="player-external-actions">
-            <select id="qualitySelect" class="quality-select" style="display:none" onchange="changeQuality(this.value)">
-              <option value="-1">جودة تلقائية (Auto)</option>
-            </select>
-            <button class="btn" onclick="openCurrentInVLC()" title="فتح في مشغل VLC">
-              <i data-lucide="play-circle" class="neon-text" style="width:17px"></i> فتح في VLC
-            </button>
-            <button class="btn" onclick="copyCurrentUrl()" title="نسخ رابط البث">
-              <i data-lucide="copy" style="width:17px"></i> نسخ الرابط
-            </button>
-            <button class="btn" onclick="downloadCurrentM3U()" title="تحميل ملف تشغيل القناة">
-              <i data-lucide="file-down" style="width:17px"></i> ملف M3U
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- قائمة القنوات -->
-      <section>
-        <div class="channels-header" style="margin-bottom:14px;">
-          <h2 id="selectedCategoryTitle" style="font-size:1.15rem; font-weight:800;">جميع القنوات</h2>
-          <span id="channelsCount" style="font-size:0.85rem; color:var(--text-muted)">0 قناة</span>
-        </div>
-        <div class="channels-grid" id="channelsGrid"></div>
-      </section>
-
-    </main>
-  </div>
-
-  <!-- لوحة التحكم الجانبية (Control Panel & Theme Customizer) -->
-  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
-  <aside class="control-drawer" id="controlDrawer">
-    <div class="drawer-header">
-      <h2 style="font-size:1.15rem; font-weight:800; display:flex; align-items:center; gap:8px;">
-        <i data-lucide="settings" class="neon-text"></i> لوحة التحكم والتخصيص
-      </h2>
-      <button class="btn" onclick="closeDrawer()" style="padding:6px 10px;">
-        <i data-lucide="x" style="width:18px"></i>
-      </button>
-    </div>
-
-    <!-- قسم تخصيص الألوان والنيون -->
-    <div class="section-box">
-      <h3><i data-lucide="palette" style="width:18px"></i> ألوان النيون والثيم</h3>
-      <div class="color-swatches">
-        <button class="swatch active" data-theme="gold" onclick="setTheme('gold', '#fbbf24', '251, 191, 36', '#d97706')">
-          <span class="swatch-dot" style="background:#fbbf24; box-shadow:0 0 10px #fbbf24;"></span>
-          <span>ذهبي ملكي</span>
-        </button>
-        <button class="swatch" data-theme="cyan" onclick="setTheme('cyan', '#38bdf8', '56, 189, 248', '#0284c7')">
-          <span class="swatch-dot" style="background:#38bdf8; box-shadow:0 0 10px #38bdf8;"></span>
-          <span>أزرق سماوي</span>
-        </button>
-        <button class="swatch" data-theme="purple" onclick="setTheme('purple', '#c084fc', '192, 132, 252', '#9333ea')">
-          <span class="swatch-dot" style="background:#c084fc; box-shadow:0 0 10px #c084fc;"></span>
-          <span>بنفسجي</span>
-        </button>
-        <button class="swatch" data-theme="emerald" onclick="setTheme('emerald', '#34d399', '52, 211, 153', '#059669')">
-          <span class="swatch-dot" style="background:#34d399; box-shadow:0 0 10px #34d399;"></span>
-          <span>أخضر زمردي</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- قسم تغيير الخطوط -->
-    <div class="section-box">
-      <h3><i data-lucide="type" style="width:18px"></i> نوع الخط العربي</h3>
-      <div class="font-options">
-        <button class="font-btn active" data-font="'Cairo', sans-serif" onclick="setFont(this)">Cairo (كايرو)</button>
-        <button class="font-btn" data-font="'Tajawal', sans-serif" onclick="setFont(this)">Tajawal (تجوال)</button>
-        <button class="font-btn" data-font="'Almarai', sans-serif" onclick="setFont(this)">Almarai (المراعي)</button>
-        <button class="font-btn" data-font="'IBM Plex Sans Arabic', sans-serif" onclick="setFont(this)">IBM Plex Arabic</button>
-      </div>
-    </div>
-
-    <!-- قسم إدارة الاشتراكات -->
-    <div class="section-box">
-      <h3><i data-lucide="server" style="width:18px"></i> إدارة اشتراكات Xtream</h3>
-      <div id="subscriptionsList"></div>
-
-      <hr style="border:none; border-top:1px solid var(--glass-border); margin:16px 0;">
-      
-      <h4 id="formTitle" style="font-size:0.9rem; margin-bottom:10px; color:var(--text-main);">إضافة اشتراك جديد</h4>
-      <input type="hidden" id="editSubIndex" value="-1">
-      
-      <div class="form-group">
-        <label>اسم الاشتراك (للعرض)</label>
-        <input type="text" id="subName" class="rtl-input" placeholder="مثال: اشتراك السيرفر الذ
+    .btn {
+      padding: 9px
